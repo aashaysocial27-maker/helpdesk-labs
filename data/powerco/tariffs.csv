@@ -1,0 +1,4 @@
+tariff,unit_price_per_kwh,standing_charge_per_day,exit_fee,renewable_pct,contract_months
+Standard,0.28,0.45,0,40,0
+Fixed 12,0.26,0.47,50,40,12
+Green Saver,0.29,0.45,0,100,0

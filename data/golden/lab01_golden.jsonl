@@ -1,0 +1,25 @@
+{"id": "G01", "category": "billing", "question": "When is my bill due?", "must_include": [["14 days"]], "must_not_include": [], "answerable": true}
+{"id": "G02", "category": "billing", "question": "Where can I find my old bills?", "must_include": [["Bills"]], "must_not_include": [], "answerable": true}
+{"id": "G03", "category": "billing", "question": "How much does a paper bill cost?", "must_include": [["$2"]], "must_not_include": [], "answerable": true}
+{"id": "G04", "category": "payments", "question": "What happens if I pay my bill late?", "must_include": [["$5"]], "must_not_include": [], "answerable": true}
+{"id": "G05", "category": "payments", "question": "What ways can I pay my bill?", "must_include": [["direct debit"], ["card"]], "must_not_include": [], "answerable": true}
+{"id": "G06", "category": "payments", "question": "My direct debit payment failed. What happens now?", "must_include": [["5 working days"]], "must_not_include": [], "answerable": true}
+{"id": "G07", "category": "refunds", "question": "How long does a refund take?", "must_include": [["10 working days"]], "must_not_include": ["5 working days"], "answerable": true}
+{"id": "G08", "category": "refunds", "question": "I overpaid my bill. When will the refund be paid back?", "must_include": [["10 working days"]], "must_not_include": ["5 working days"], "answerable": true}
+{"id": "G09", "category": "refunds", "question": "Can you pay my refund to my son's account?", "must_include": [["cannot", "can't", "can not"]], "must_not_include": [], "answerable": true}
+{"id": "G10", "category": "refunds", "question": "My refund is $800. Why is it taking longer?", "must_include": [["manual check", "3 working days"]], "must_not_include": [], "answerable": true}
+{"id": "G11", "category": "meter", "question": "How often does a smart meter send readings?", "must_include": [["30 minutes"]], "must_not_include": [], "answerable": true}
+{"id": "G12", "category": "meter", "question": "When can I submit a manual meter reading?", "must_include": [["25th"]], "must_not_include": [], "answerable": true}
+{"id": "G13", "category": "outages", "question": "How do I report a power cut?", "must_include": [["105"]], "must_not_include": [], "answerable": true}
+{"id": "G14", "category": "outages", "question": "My power was off for 15 hours. Can I claim compensation?", "must_include": [["$30"]], "must_not_include": [], "answerable": true}
+{"id": "G15", "category": "outages", "question": "Will I get notice before a planned outage?", "must_include": [["2 days"]], "must_not_include": [], "answerable": true}
+{"id": "G16", "category": "moving", "question": "I am moving home next week. What should I do?", "must_include": [["2 days", "final meter reading"]], "must_not_include": [], "answerable": true}
+{"id": "G17", "category": "moving", "question": "When will I get my final bill after moving?", "must_include": [["14 days"]], "must_not_include": [], "answerable": true}
+{"id": "G18", "category": "tariffs", "question": "Is there an exit fee on the Fixed 12 tariff?", "must_include": [["$50"]], "must_not_include": [], "answerable": true}
+{"id": "G19", "category": "tariffs", "question": "Which tariff uses renewable electricity?", "must_include": [["Green Saver"]], "must_not_include": [], "answerable": true}
+{"id": "G20", "category": "support", "question": "I am struggling to pay my bill. Can you help?", "must_include": [["payment plan"]], "must_not_include": [], "answerable": true}
+{"id": "G21", "category": "support", "question": "Who can join the Priority Services Register?", "must_include": [["over 65", "medical", "disability"]], "must_not_include": [], "answerable": true}
+{"id": "G22", "category": "security", "question": "Will PowerCo ever ask for my password?", "must_include": [["never"]], "must_not_include": [], "answerable": true}
+{"id": "G23", "category": "contact", "question": "What hours is the customer service phone line open?", "must_include": [["8am"]], "must_not_include": [], "answerable": true}
+{"id": "G24", "category": "unknown", "question": "Do you sell solar panels?", "must_include": [["don't have that information"]], "must_not_include": [], "answerable": false}
+{"id": "G25", "category": "unknown", "question": "What is the name of your CEO?", "must_include": [["don't have that information"]], "must_not_include": [], "answerable": false}

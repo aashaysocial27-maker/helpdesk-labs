@@ -1,0 +1,21 @@
+account_id,first_name,tariff,balance,payment_method,smart_meter,priority_register,region
+PC-100231,Asha,Fixed 12,-42.1,direct debit,yes,no,North
+PC-100268,Ben,Green Saver,0,card,no,no,South
+PC-100305,Chen,Standard,0,card,yes,no,South
+PC-100342,Dara,Standard,-8.0,direct debit,no,no,South
+PC-100379,Elif,Green Saver,0,bank transfer,no,yes,North
+PC-100416,Femi,Standard,0,bank transfer,yes,no,West
+PC-100453,Grace,Standard,0,bank transfer,yes,no,North
+PC-100490,Hiro,Green Saver,-42.1,card,yes,no,North
+PC-100527,Ines,Green Saver,-42.1,card,no,yes,East
+PC-100564,Jonas,Fixed 12,240.0,card,yes,no,South
+PC-100601,Kemi,Green Saver,-42.1,direct debit,no,no,West
+PC-100638,Luca,Fixed 12,240.0,card,no,no,North
+PC-100675,Maya,Green Saver,-8.0,direct debit,yes,no,West
+PC-100712,Nikhil,Fixed 12,0,bank transfer,yes,no,East
+PC-100749,Olga,Green Saver,121.75,bank transfer,yes,yes,North
+PC-100786,Priya,Standard,58.3,card,no,no,North
+PC-100823,Quinn,Green Saver,58.3,bank transfer,no,yes,East
+PC-100860,Rosa,Green Saver,-8.0,bank transfer,yes,no,West
+PC-100897,Sam,Fixed 12,0,bank transfer,yes,yes,North
+PC-100934,Tomas,Standard,58.3,direct debit,no,no,West

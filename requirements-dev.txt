@@ -1,0 +1,5 @@
+-r requirements.txt
+nbformat>=5.9
+nbclient>=0.10
+ipykernel>=6.29
+pytest>=8
