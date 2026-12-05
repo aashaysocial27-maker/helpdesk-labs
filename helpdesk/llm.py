@@ -192,7 +192,15 @@ class MockLLM(BaseLLM):
              effort=None, temperature=None) -> LLMResponse:
         t0 = time.perf_counter()
         question = messages[-1]["content"]
-        if json_schema:
+        if "<source id=" in question:
+            answer, cites = self._rag_answer(question, system or "")
+            if json_schema:
+                data = {"answer": answer, "citations": cites}
+                text = json.dumps(data)
+            else:
+                data = None
+                text = answer + "".join(f" [{c}]" for c in cites)
+        elif json_schema:
             data = _mock_triage(question, json_schema)
             text = json.dumps(data)
         else:
@@ -238,6 +246,43 @@ class MockLLM(BaseLLM):
         if fallback:
             return fallback.group(0).rstrip()
         return _MADE_UP[sum(map(ord, question)) % len(_MADE_UP)]
+
+
+    def _rag_answer(self, user: str, system: str) -> tuple[str, list[str]]:
+        """Answer from <source id="..."> blocks: return the most relevant paragraph, cite its source."""
+        m = re.search(r"Question:\s*(.+)\s*$", user, re.S)
+        qtext = (m.group(1) if m else user).strip()
+        q = _words(qtext)
+        wants_number = bool(re.match(r"(how (long|much|often|cheap|far|many)|when|what (number|is the))",
+                                     qtext.lower()))
+        units = []
+        for sid, body in re.findall(r'<source id="([^"]+)">(.*?)</source>', user, re.S):
+            for para in re.split(r"\n\s*\n|\n(?=##)", body.strip()):
+                lines = [l for l in para.strip().splitlines() if l.strip() and not l.startswith("#")]
+                text = " ".join(lines).strip()
+                if len(text.split()) >= 5:
+                    units.append((sid, text))
+        units = [u for u in units if u[1] != ""]
+        df: dict[str, int] = {}
+        for _, u in units:
+            for w in _words(u):
+                df[w] = df.get(w, 0) + 1
+        best, best_score = None, 0.0
+        for sid, u in units:
+            shared = q & _words(u)
+            if len(shared) < min(2, len(q)):
+                continue
+            score = sum(math.log(1 + len(units) / df[w]) for w in shared)
+            if wants_number and re.search(r"\d", u):
+                score += 1.5
+            if score > best_score:
+                best, best_score = (sid, u), score
+        if best:
+            return self._rng.choice(_OPENERS) + best[1], [best[0]]
+        fallback = re.search(r"I don't have that information[^\"\n]*", system + user)
+        if fallback:
+            return fallback.group(0).rstrip(), []
+        return _MADE_UP[sum(map(ord, user)) % len(_MADE_UP)], []
 
 
 _INTENTS = [

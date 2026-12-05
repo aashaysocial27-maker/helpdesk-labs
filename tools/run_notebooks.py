@@ -11,7 +11,9 @@ from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTEBOOKS = ["notebooks/00_setup.ipynb", "notebooks/01_ask_powerco.ipynb",
-             "notebooks/solutions/01_ask_powerco_solution.ipynb"]
+             "notebooks/solutions/01_ask_powerco_solution.ipynb",
+             "notebooks/02_policy_qa_rag.ipynb",
+             "notebooks/solutions/02_policy_qa_rag_solution.ipynb"]
 
 failed = 0
 for rel in NOTEBOOKS:

@@ -1,0 +1,25 @@
+{"id": "R01", "category": "billing", "question": "When do I have to pay my bill by?", "sources": ["bills-explained"], "must_include": [["14 days"]], "must_not_include": [], "answerable": true}
+{"id": "R02", "category": "billing", "question": "What is the standing charge on my bill?", "sources": ["bills-explained"], "must_include": [["fixed daily"]], "must_not_include": [], "answerable": true}
+{"id": "R03", "category": "billing", "question": "How far back can I see my old bills?", "sources": ["bills-explained"], "must_include": [["six years"]], "must_not_include": [], "answerable": true}
+{"id": "R04", "category": "payments", "question": "What reference should I use for a bank transfer?", "sources": ["paying-your-bill"], "must_include": [["account number"]], "must_not_include": [], "answerable": true}
+{"id": "R05", "category": "payments", "question": "My direct debit failed. What happens now?", "sources": ["paying-your-bill"], "must_include": [["5 working days"]], "must_not_include": [], "answerable": true}
+{"id": "R06", "category": "payments", "question": "Is there a fee if I pay late?", "sources": ["paying-your-bill"], "must_include": [["$5"]], "must_not_include": [], "answerable": true}
+{"id": "R07", "category": "refunds", "question": "How long does a refund take?", "sources": ["refunds"], "must_include": [["10 working days"]], "must_not_include": ["5 working days"], "answerable": true}
+{"id": "R08", "category": "refunds", "question": "How do I request a refund in the app?", "sources": ["refunds"], "must_include": [["Request refund"]], "must_not_include": [], "answerable": true}
+{"id": "R09", "category": "refunds", "question": "Can my refund be paid to my son?", "sources": ["refunds"], "must_include": [["cannot", "can't"]], "must_not_include": [], "answerable": true}
+{"id": "R10", "category": "refunds", "question": "My refund is $800. Why is it taking longer?", "sources": ["refunds"], "must_include": [["manual check", "3 working days"]], "must_not_include": [], "answerable": true}
+{"id": "R11", "category": "meter", "question": "How often does a smart meter send readings?", "sources": ["meter-readings"], "must_include": [["30 minutes"]], "must_not_include": [], "answerable": true}
+{"id": "R12", "category": "meter", "question": "How much is a meter accuracy test?", "sources": ["meter-readings"], "must_include": [["$40"]], "must_not_include": [], "answerable": true}
+{"id": "R13", "category": "outages", "question": "What number do I call to report a power cut?", "sources": ["power-cuts"], "must_include": [["105"]], "must_not_include": [], "answerable": true}
+{"id": "R14", "category": "outages", "question": "My power was off for 15 hours. Can I claim compensation?", "sources": ["power-cuts"], "must_include": [["$30"]], "must_not_include": ["$20"], "answerable": true}
+{"id": "R15", "category": "outages", "question": "How long do I have to claim power cut compensation?", "sources": ["power-cuts"], "must_include": [["3 months"]], "must_not_include": [], "answerable": true}
+{"id": "R16", "category": "moving", "question": "How much notice do you need before I move home?", "sources": ["moving-home"], "must_include": [["2 days"]], "must_not_include": [], "answerable": true}
+{"id": "R17", "category": "tariffs", "question": "What is the exit fee for the Fixed 12 tariff?", "sources": ["tariffs"], "must_include": [["$50"]], "must_not_include": [], "answerable": true}
+{"id": "R18", "category": "tariffs", "question": "How cheap is electricity at night on the EV Night tariff?", "sources": ["ev-night"], "must_include": [["$0.12"]], "must_not_include": [], "answerable": true}
+{"id": "R19", "category": "tariffs", "question": "Do I need a smart meter for the EV Night tariff?", "sources": ["ev-night"], "must_include": [["smart meter"]], "must_not_include": [], "answerable": true}
+{"id": "R20", "category": "support", "question": "How much can the hardship fund pay?", "sources": ["payment-difficulties"], "must_include": [["$200"]], "must_not_include": [], "answerable": true}
+{"id": "R21", "category": "support", "question": "Can I join the Priority Services Register if I have a child under 5?", "sources": ["priority-services"], "must_include": [["under 5", "child"]], "must_not_include": [], "answerable": true}
+{"id": "R22", "category": "security", "question": "Someone phoned asking for my PowerCo password. What should I do?", "sources": ["account-security"], "must_include": [["scam", "never"]], "must_not_include": [], "answerable": true}
+{"id": "R23", "category": "contact", "question": "How long do you take to reply to a complaint?", "sources": ["contact-us"], "must_include": [["5 working days"]], "must_not_include": [], "answerable": true}
+{"id": "R24", "category": "unknown", "question": "Do you sell solar panels?", "sources": [], "must_include": [["don't have that information"]], "must_not_include": [], "answerable": false}
+{"id": "R25", "category": "unknown", "question": "What is the name of your CEO?", "sources": [], "must_include": [["don't have that information"]], "must_not_include": [], "answerable": false}

@@ -83,3 +83,30 @@ def test_claude_provider_request_and_parsing(monkeypatch):
     assert r.data["intent"] == "refund"
     assert _FakeClaude.seen[-1]["output_config"]["format"]["type"] == "json_schema"
     server.shutdown()
+
+
+# ------------------------------------------------------------------ Lab 02
+def test_lab02_reference_answers_pass_their_checks():
+    from helpdesk import checks02, rag, reference02
+    docs = rag.load_docs()
+    chunks = rag.chunk_documents(docs, 500)
+    index = rag.VectorIndex(chunks, rag.KeywordEmbedder())
+    assert checks02.check_exercise_1(reference02.chunk_document, docs)
+    assert checks02.check_exercise_2(reference02.top_k)
+    assert checks02.check_exercise_3(reference02.hit_rate, index, data.golden("lab02"))
+    assert checks02.check_exercise_4(reference02.build_rag_messages, chunks)
+
+
+def test_lab02_archive_regression_and_filter():
+    from helpdesk import rag, reference02
+    g, llm = data.golden("lab02"), MockLLM()
+    base = rag.run_rag_eval(llm, rag.VectorIndex(rag.chunk_documents(rag.load_docs(), 500), rag.KeywordEmbedder()),
+                            g, reference02.build_rag_messages, reference.score_answer)
+    idx2 = rag.VectorIndex(rag.chunk_documents(rag.load_docs(include_archive=True), 500), rag.KeywordEmbedder())
+    stale = rag.run_rag_eval(llm, idx2, g, reference02.build_rag_messages, reference.score_answer)
+    fixed = rag.run_rag_eval(llm, idx2, g, reference02.build_rag_messages, reference.score_answer,
+                             where=reference02.current_only)
+    assert stale.passed.mean() < base.passed.mean()
+    assert stale.cited.map(lambda c: "refunds-2024" in c).any()
+    assert fixed.passed.mean() >= base.passed.mean()
+    assert not fixed.cited.map(lambda c: any(x.endswith(("2023", "2024")) for x in c)).any()
