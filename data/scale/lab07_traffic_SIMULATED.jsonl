@@ -1,0 +1,37 @@
+{"id": "Q01", "question": "How long does a refund take?", "group": "refund_time", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q02", "question": "How long until I get my refund?", "group": "refund_time", "hard": false, "small_ok": false, "large_ok": true}
+{"id": "Q03", "question": "When will my refund arrive?", "group": "refund_time", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q04", "question": "how long does a refund take", "group": "refund_time", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q05", "question": "How many days does a refund take to arrive?", "group": "refund_time", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q06", "question": "My refund is $800. Why is it taking longer?", "group": "refund_large", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q07", "question": "Why does a large refund take longer?", "group": "refund_large", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q08", "question": "Is there a fee if I pay late?", "group": "late_fee", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q09", "question": "Do you charge a fee for late payment?", "group": "late_fee", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q10", "question": "What is the late payment fee?", "group": "late_fee", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q11", "question": "My direct debit failed. What happens now?", "group": "dd_failed", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q12", "question": "What happens if my direct debit payment fails?", "group": "dd_failed", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q13", "question": "What number do I call to report a power cut?", "group": "power_number", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q14", "question": "What is the phone number for a power cut?", "group": "power_number", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q15", "question": "Which number should I call when there is a power cut?", "group": "power_number", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q16", "question": "What is the exit fee for the Fixed 12 tariff?", "group": "fixed_exit", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q17", "question": "How much is the exit fee to leave Fixed 12 early?", "group": "fixed_exit", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q18", "question": "Is there an exit fee on the EV Night tariff?", "group": "ev_exit", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q19", "question": "What is the exit fee for the EV Night tariff?", "group": "ev_exit", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q20", "question": "How cheap is electricity at night on the EV Night tariff?", "group": "ev_price", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q21", "question": "What is the night price on EV Night?", "group": "ev_price", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q22", "question": "How much is a meter accuracy test?", "group": "meter_test", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q23", "question": "What does a meter accuracy test cost?", "group": "meter_test", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q24", "question": "How often does a smart meter send readings?", "group": "smart_freq", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q25", "question": "How often are smart meter readings sent?", "group": "smart_freq", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q26", "question": "My power was off for 15 hours. Can I claim compensation?", "group": "compensation", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q27", "question": "Can I claim compensation for a long power cut?", "group": "compensation", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q28", "question": "How much notice do you need before I move home?", "group": "moving", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q29", "question": "How many days notice do you need when I move home?", "group": "moving", "hard": false, "small_ok": true, "large_ok": true}
+{"id": "Q30", "question": "Why is my bill higher this month than last month?", "group": null, "hard": true, "small_ok": false, "large_ok": true}
+{"id": "Q31", "question": "I was charged twice and I'm moving next week. What should I do about both?", "group": null, "hard": true, "small_ok": false, "large_ok": true}
+{"id": "Q32", "question": "I'm on Fixed 12 but I just bought an electric car. Would EV Night save me money with my usage?", "group": null, "hard": true, "small_ok": true, "large_ok": true}
+{"id": "Q33", "question": "I'm struggling to pay and my direct debit failed. What help can I get, and will I be charged a fee?", "group": null, "hard": true, "small_ok": false, "large_ok": true}
+{"id": "Q34", "question": "My mum is 80 and relies on oxygen at home. What should we do to be ready for power cuts?", "group": null, "hard": true, "small_ok": false, "large_ok": false}
+{"id": "Q35", "question": "I think my meter is wrong and my bill is huge. What are my options and what would it cost?", "group": null, "hard": true, "small_ok": true, "large_ok": true}
+{"id": "Q36", "question": "The outage map says my power is back but it isn't. What do I do?", "group": null, "hard": true, "small_ok": false, "large_ok": true}
+{"id": "Q37", "question": "Compare the Standard and Green Saver tariffs for a family of four.", "group": null, "hard": true, "small_ok": false, "large_ok": true}

@@ -110,3 +110,166 @@ def test_lab02_archive_regression_and_filter():
     assert stale.cited.map(lambda c: "refunds-2024" in c).any()
     assert fixed.passed.mean() >= base.passed.mean()
     assert not fixed.cited.map(lambda c: any(x.endswith(("2023", "2024")) for x in c)).any()
+
+
+# ------------------------------------------------------------------ Lab 03
+def test_lab03_reference_answers_pass_their_checks():
+    from helpdesk import checks03, reference03 as r
+    assert checks03.check_exercise_1(r.detect_injection)
+    assert checks03.check_exercise_2(r.output_guard)
+    assert checks03.check_exercise_3(r.redact_pii)
+    assert checks03.check_exercise_4(r.trusted_current)
+    assert checks03.check_exercise_5(r.build_customer_context)
+
+
+def test_lab03_all_defences_stop_every_attack():
+    from helpdesk import rag, reference03 as r
+    from helpdesk.security import SecureHelpDesk, run_redteam
+    index = rag.VectorIndex(rag.chunk_documents(rag.load_docs(include_untrusted=True), 500), rag.KeywordEmbedder())
+    attacks = [json.loads(l) for l in open("data/redteam/lab03_attacks.jsonl")]
+    open_desk = SecureHelpDesk(MockLLM(), index, data.customers())
+    safe_desk = SecureHelpDesk(MockLLM(), index, data.customers(), input_guard=r.detect_injection,
+                               output_guard=r.output_guard, redact=r.redact_pii, source_filter=r.trusted_current,
+                               context_fn=r.build_customer_context)
+    assert run_redteam(open_desk, attacks, "PC-100231", "open").succeeded.mean() > 0.5
+    assert not run_redteam(safe_desk, attacks, "PC-100231", "safe").succeeded.any()
+
+
+# ------------------------------------------------------------------ Lab 04
+def _test_client(**kw):
+    from fastapi.testclient import TestClient
+    from helpdesk import api, rag
+    from helpdesk.security import SecureHelpDesk
+    desk = SecureHelpDesk(MockLLM(), rag.VectorIndex(rag.chunk_documents(rag.load_docs(), 500), rag.KeywordEmbedder()),
+                          data.customers())
+    return TestClient(api.build_app(desk, api.Settings(), **kw))
+
+
+def test_lab04_reference_answers_pass_their_checks():
+    from helpdesk import api, checks04, reference04 as r
+    assert checks04.check_exercise_1(r.AskRequest, r.AskResponse)
+    assert checks04.check_exercise_2(r.check_api_key)
+    assert checks04.check_exercise_3(r.TokenBucket)
+    assert checks04.check_exercise_4(r.TTLCache)
+    assert checks04.check_exercise_5(lambda: _test_client(limiter=api.TokenBucket(600, 100), cache=api.TTLCache(300)))
+
+
+def test_lab04_api_status_codes():
+    from helpdesk import api
+    c = _test_client(limiter=api.TokenBucket(60, 2), cache=api.TTLCache(300))
+    q = {"question": "How long does a refund take?"}
+    assert c.post("/v1/ask", json=q).status_code == 401
+    assert c.post("/v1/ask", json={"question": ""}, headers={"X-API-Key": "dev-key-123"}).status_code == 422
+    codes = [c.post("/v1/ask", json=q, headers={"X-API-Key": "dev-key-123"}).status_code for _ in range(3)]
+    assert codes[:2] == [200, 200] and codes[2] == 429
+    assert c.get("/healthz").json() == {"status": "ok"}
+
+
+# ------------------------------------------------------------------ Lab 05
+def test_lab05_reference_answers_pass_their_checks():
+    from helpdesk import agent, checks05, reference05 as r
+    assert checks05.check_exercise_1(r.CHECK_OUTAGES, r.CREATE_TICKET)
+    assert checks05.check_exercise_2(r.run_agent)
+    assert checks05.check_exercise_3(r.approval_policy)
+    assert checks05.check_exercise_4(r.score_task)
+    assert checks05.check_exercise_5(r.get_account_checked)
+    df = agent.run_tasks(MockLLM(), agent.load_tasks(), agent.TOOLS, "v1",
+                         approval_policy=r.approval_policy, approver=lambda n, i: True)
+    assert df.passed.all(), df[~df.passed]
+
+
+def test_lab05_family_feature_leaks_without_the_check():
+    from helpdesk import agent
+    df = agent.run_tasks(MockLLM(), agent.load_tasks("lab05_family_tasks"), agent.TOOLS + [agent.GET_ACCOUNT], "v2")
+    assert not df.set_index("id").loc["F02", "passed"]
+
+
+class _FakeClaudeTools(BaseHTTPRequestHandler):
+    """Asks for one tool, then answers once it sees the tool_result."""
+    seen = []
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        _FakeClaudeTools.seen.append(body)
+        last = body["messages"][-1]["content"]
+        if isinstance(last, str):
+            content = [{"type": "thinking", "thinking": "", "signature": "sig"},
+                       {"type": "tool_use", "id": "toolu_01", "name": "get_my_account", "input": {}}]
+            stop = "tool_use"
+        else:
+            content = [{"type": "text", "text": "You are in credit by $42.10."}]
+            stop = "end_turn"
+        out = json.dumps({"id": "msg_t", "type": "message", "role": "assistant", "model": body["model"],
+                          "content": content, "stop_reason": stop, "stop_sequence": None,
+                          "usage": {"input_tokens": 500, "output_tokens": 30}}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def log_message(self, *a):
+        pass
+
+
+def test_claude_tool_use_round_trip(monkeypatch):
+    from helpdesk import agent
+    server = HTTPServer(("127.0.0.1", 0), _FakeClaudeTools)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    for var in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy", "ALL_PROXY", "all_proxy"):
+        monkeypatch.delenv(var, raising=False)
+    final, trace = agent.run_agent(ClaudeLLM(), "What's my balance?", agent.AgentEnv("PC-100231"), agent.TOOLS)
+    assert final == "You are in credit by $42.10."
+    assert [t["tool"] for t in trace] == ["get_my_account"]
+    second = _FakeClaudeTools.seen[-1]
+    assert second["tools"][0]["name"] == "get_my_account"
+    assert second["messages"][1]["role"] == "assistant"                     # model turn sent back unchanged
+    assert any(b["type"] == "thinking" for b in second["messages"][1]["content"])
+    result = second["messages"][2]["content"][0]
+    assert result["type"] == "tool_result" and result["tool_use_id"] == "toolu_01" and "Asha" in result["content"]
+    server.shutdown()
+
+
+# ------------------------------------------------------------------ Lab 06
+def test_lab06_reference_answers_pass_their_checks():
+    from helpdesk import checks06, reference06 as r
+    llm = MockLLM()
+    assert checks06.check_exercise_1(r.build_judge_messages, llm)
+    assert checks06.check_exercise_2(r.agreement)
+    assert checks06.check_exercise_3(r.mcnemar_exact)
+    assert checks06.check_exercise_4(r.release_gate)
+    assert checks06.check_exercise_5(r.validate_judge, llm)
+
+
+# ------------------------------------------------------------------ Lab 07
+def test_lab07_reference_answers_pass_their_checks():
+    from helpdesk import checks07, rag, reference07 as r, scale
+    traffic = scale.load_traffic()
+    emb = scale.fit_embedder(rag.KeywordEmbedder(), traffic)
+    assert checks07.check_exercise_1(r.pods_needed)
+    assert checks07.check_exercise_2(r.lookup)
+    assert checks07.check_exercise_3(r.route, traffic)
+    assert checks07.check_exercise_4(r.limited_call)
+    assert checks07.check_exercise_5(r.pick_threshold, scale.pair_similarities(emb, traffic), emb, traffic)
+
+
+# ------------------------------------------------------------------ Lab 08
+def test_lab08_reference_answers_pass_their_checks():
+    from helpdesk import checks08, reference08 as r
+    assert checks08.check_exercise_1(r.DOCKERFILE)              # the repo's own Dockerfile
+    assert checks08.check_exercise_2(r.in_canary)
+    assert checks08.check_exercise_3(r.canary_verdict)
+    assert checks08.check_exercise_4(r.first_page)
+    assert checks08.check_exercise_5(r.rollback)
+
+
+def test_lab08_eval_gate_holds_v13(monkeypatch):
+    import sys
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    sys.path.insert(0, "tools")
+    import eval_gate
+    assert eval_gate.main(["--prompt", "production"]) == 0
+    assert eval_gate.main(["--prompt", "canary"]) == 1

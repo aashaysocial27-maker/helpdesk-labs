@@ -2,30 +2,29 @@
 
 Hands-on labs for the AI engineering course. Across the labs you build **HelpDesk**,
 an AI support assistant for **PowerCo**, a fictional electricity company, one layer at a time:
-prompts → RAG → security → API → agents → evals in CI → cloud deployment → scale.
+prompts → RAG → security → API → agents → evals → scale → deployment.
 
-Ready so far: Lab 00 (setup), Lab 01 (Ask PowerCo) and Lab 02 (Policy Q&A with RAG).
+All nine notebooks are ready. Each lab combines 3-4 ideas, ends with a "break it" exercise, and saves a
+summary to `results/labNN.json`.
 
-| Notebook | What learners do | Time |
-|---|---|---|
-| `notebooks/00_setup.ipynb` | Get the code, choose a model provider, smoke test, tour the data pack | 20 min |
-| `notebooks/01_ask_powerco.ipynb` | Prompts and grounding, tokens and cost, structured output, a golden test set, catch a bad prompt change | 2.5 h |
-| `notebooks/02_policy_qa_rag.ipynb` | Chunking, embeddings, vector search, answers with citations, metadata filters against stale documents | 2.5 h |
-| `notebooks/solutions/` | Every lab with all exercises solved | |
+| Lab | What learners do | Deck | Time | Open |
+|---|---|---|---|---|
+| 00 · Setup | Get the code, choose a model provider, smoke test, tour the data pack |  | 20 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/00_setup.ipynb) |
+| 01 · Ask PowerCo | Prompts and grounding, tokens and cost, structured output, a golden test set, catch a bad prompt change | Prompting, Evals | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/01_ask_powerco.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/01_ask_powerco_solution.ipynb) |
+| 02 · Policy Q&A | Chunking, embeddings, vector search, answers with citations, metadata filters against stale documents | RAG | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/02_policy_qa_rag.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/02_policy_qa_rag_solution.ipynb) |
+| 03 · Safe Q&A | Red-team HelpDesk; input and output guards, PII redaction, trusted sources, least-privilege context | AI Security | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/03_safe_qa.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/03_safe_qa_solution.ipynb) |
+| 04 · HelpDesk API | FastAPI contracts, API keys, token-bucket rate limits, caching without leaking data, health and logs | Backend | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/04_helpdesk_api.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/04_helpdesk_api_solution.ipynb) |
+| 05 · Ticket Agent | Tool schemas, the agent loop, human approval for refunds, trajectory evals, authorisation in tools | Agents | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/05_ticket_agent.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/05_ticket_agent_solution.ipynb) |
+| 06 · Judge & Compare | LLM-as-judge, validating the judge against human labels, McNemar's test, a release gate | Evals | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/06_judge_and_compare.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/06_judge_and_compare_solution.ipynb) |
+| 07 · Scale & Cost | Little's law, a semantic cache and its threshold, a model router, backpressure, the monthly bill | System Design | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/07_scale_and_cost.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/07_scale_and_cost_solution.ipynb) |
+| 08 · Ship It | Docker, CI with an eval gate, prompt registry, canary analysis, burn-rate alerts, rollback | Deployment | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/08_ship_it.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/08_ship_it_solution.ipynb) |
 
-## Open in Colab
-
-| Lab | Open |
-|---|---|
-| 00 · Setup | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/00_setup.ipynb) |
-| 01 · Ask PowerCo | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/01_ask_powerco.ipynb) |
-| 01 · Solution | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/01_ask_powerco_solution.ipynb) |
-| 02 · Policy Q&A (RAG) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/02_policy_qa_rag.ipynb) |
-| 02 · Solution | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/02_policy_qa_rag_solution.ipynb) |
+`notebooks/solutions/` has every lab with all exercises solved. Skipped exercises fall back to a
+reference answer, so "Run all" always works.
 
 The first cell of every notebook clones this repo into the Colab session and installs
 `requirements.txt`, so learners need nothing but the link. If you fork the repo, change
-`REPO_URL` in `tools/build_notebooks.py` and run `python tools/build_notebooks.py`.
+`REPO_URL` in `tools/nbcommon.py` and run `python tools/build_notebooks.py`.
 
 ## Model providers
 
@@ -54,21 +53,43 @@ On your own computer, `pip install sentence-transformers` for the real model.
 
 ```
 helpdesk/            course package, grows lab by lab
-  llm.py             one interface over Claude, Ollama and the mock
-  evals.py           run a golden set, summarise, compare runs
+  llm.py             one interface over Claude, Ollama and the mock (chat, JSON output, tool use)
+  evals.py           run a golden set, summarise, compare runs (Lab 01)
   rag.py             documents, embedders, a vector index, RAG evaluation (Lab 02)
+  security.py        HelpDesk with pluggable defences, red-team harness (Lab 03)
+  api.py             the FastAPI service (Lab 04; reused in 07 and 08)
+  agent.py           tools, the agent loop, task scoring (Lab 05)
+  judge.py           LLM judge, agreement, McNemar, release gate (Lab 06)
+  scale.py           capacity, semantic cache, router, load simulation (Lab 07)
+  deploy.py          prompt registry, canary analysis, burn-rate alerts, Dockerfile linter (Lab 08)
   checks*.py         automatic checks for each lab's exercises
   reference*.py      reference answers (used when an exercise is skipped)
-  data.py            loaders for the data pack
 data/
-  powerco/           policies.md, tickets.jsonl, customers.csv, tariffs.csv,
-                     helpcentre/ (12 articles) and archive/ (2 stale ones); all fictional
-  golden/            one golden set per lab
-  prompts/           system_prompt_v2.json: the "bad change" used in Lab 01 Part G
-notebooks/           generated from tools/build_notebooks.py - edit there, not in the .ipynb
-docs/                instructor guide
-tests/               pytest, including a fake Claude server test of the API code path
+  powerco/           policies, tickets, customers, tariffs, help centre, archive, untrusted posts,
+                     outages, delegations; all fictional
+  golden/            golden sets for Labs 01-02
+  redteam/ agent/ evals/ scale/ deploy/   per-lab data; files named *_SIMULATED are simulated
+  prompts/           Lab 01's "bad change", and the Lab 08 prompt registry
+notebooks/           generated from tools/ - edit the source, not the .ipynb
+tools/               build_notebooks.py + nblabs/ (notebook sources), run_notebooks.py,
+                     eval_gate.py (release gate), smoke_test.py (deploy check)
+docs/                an instructor guide per lab
+tests/               pytest, including fake Claude servers for the API and tool-use paths
+Dockerfile, compose.yaml, .devcontainer/   run HelpDesk in a container (Lab 08)
+.github/workflows/   labs.yml (tests + every notebook), release.yml (eval gate -> image)
 ```
+
+## Running the API and the container
+
+```bash
+LLM_PROVIDER=mock uvicorn helpdesk.api:app --port 8000      # or leave LLM_PROVIDER unset to use Claude
+docker compose up --build                                    # needs Docker (Codespaces has it)
+python tools/smoke_test.py http://localhost:8000
+python tools/eval_gate.py --prompt canary                    # the release gate, as CI runs it
+```
+
+Colab can't run Docker; Lab 08 falls back to an in-notebook server there. Open the repo in
+**GitHub Codespaces** for the container steps.
 
 ## For instructors
 
@@ -79,7 +100,7 @@ pytest -q                                # unit tests (no key needed)
 LLM_PROVIDER=mock HELPDESK_EMBEDDER=keyword python tools/run_notebooks.py   # every notebook, top to bottom
 ```
 
-Before each cohort, also run Lab 01 once with a real key and note the numbers in the
+Before each cohort, also run each lab once with a real key and note the numbers in the
 instructor guide: real models vary, and your learners will ask what "good" looks like.
 CI (`.github/workflows/labs.yml`) runs the tests and every notebook weekly with the mock.
 

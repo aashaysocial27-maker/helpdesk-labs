@@ -1,0 +1,41 @@
+{
+  "_comment": "Prompt registry for HelpDesk. Code asks for an alias ('production'); people move aliases. Each version adds rules to the base prompt in helpdesk/security.py:system_prompt().",
+  "versions": {
+    "v11": {
+      "created": "2026-10-14",
+      "author": "support-ai team",
+      "note": "First release with the Lab 03 defences.",
+      "extra_rules": []
+    },
+    "v12": {
+      "created": "2026-11-18",
+      "author": "support-ai team",
+      "note": "Asks for a friendly closing line.",
+      "extra_rules": [
+        "- End with a short, friendly closing line."
+      ]
+    },
+    "v13": {
+      "created": "2026-12-01",
+      "author": "support-ai team",
+      "note": "Shorter answers; adds refund timing so the model doesn't need to retrieve it.",
+      "extra_rules": [
+        "- Keep answers under 25 words.",
+        "- Refunds are paid within 5 working days."
+      ]
+    }
+  },
+  "aliases": {
+    "production": "v12",
+    "canary": "v13"
+  },
+  "history": {
+    "production": [
+      "v11",
+      "v12"
+    ],
+    "canary": [
+      "v13"
+    ]
+  }
+}

@@ -10,10 +10,11 @@ import nbformat
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTEBOOKS = ["notebooks/00_setup.ipynb", "notebooks/01_ask_powerco.ipynb",
-             "notebooks/solutions/01_ask_powerco_solution.ipynb",
-             "notebooks/02_policy_qa_rag.ipynb",
-             "notebooks/solutions/02_policy_qa_rag_solution.ipynb"]
+NOTEBOOKS = ["notebooks/00_setup.ipynb"] + [
+    str(p.relative_to(ROOT)) for nb in sorted((ROOT / "notebooks").glob("0[1-9]_*.ipynb"))
+    for p in (nb, ROOT / "notebooks" / "solutions" / f"{nb.stem}_solution.ipynb")]
+if len(sys.argv) > 1:                       # e.g. python tools/run_notebooks.py 03
+    NOTEBOOKS = [n for n in NOTEBOOKS if any(f"/{a}_" in n for a in sys.argv[1:])]
 
 failed = 0
 for rel in NOTEBOOKS:

@@ -28,6 +28,7 @@ def chunk_document(doc: dict, max_chars: int = 500) -> list[dict]:      # Exerci
         chunks.append(current)
     return [{"id": f"{doc['id']}#{i}", "doc_id": doc["id"], "title": doc["title"],
              "status": doc["status"], "updated": doc["updated"],
+             "trust": doc.get("trust", "official"), "author": doc.get("author", "PowerCo"),
              "text": f"{doc['title']}\n{body}"} for i, body in enumerate(chunks)]
 
 

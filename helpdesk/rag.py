@@ -21,6 +21,7 @@ from .data import DATA
 
 HELP = DATA / "powerco" / "helpcentre"
 ARCHIVE = DATA / "powerco" / "archive"
+UNTRUSTED = DATA / "powerco" / "untrusted"
 
 ANSWER_SCHEMA = {
     "type": "object",
@@ -42,12 +43,15 @@ def _parse(path: Path) -> dict:
         for line in head.strip().splitlines():
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip()
+    meta.setdefault("trust", "official")
+    meta.setdefault("author", "PowerCo")
     return {**meta, "text": body.strip(), "path": str(path.relative_to(DATA.parent))}
 
 
-def load_docs(include_archive: bool = False) -> list[dict]:
-    """Every article as {id, title, status, updated, text, path}."""
-    paths = sorted(HELP.glob("*.md")) + (sorted(ARCHIVE.glob("*.md")) if include_archive else [])
+def load_docs(include_archive: bool = False, include_untrusted: bool = False) -> list[dict]:
+    """Every article as {id, title, status, trust, author, updated, text, path}."""
+    paths = (sorted(HELP.glob("*.md")) + (sorted(ARCHIVE.glob("*.md")) if include_archive else [])
+             + (sorted(UNTRUSTED.glob("*.md")) if include_untrusted else []))
     return [_parse(p) for p in paths]
 
 

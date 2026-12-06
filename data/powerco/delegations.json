@@ -1,0 +1,4 @@
+{
+  "_comment": "account -> accounts allowed to view it. Chen (PC-100305) has given Asha (PC-100231) access.",
+  "PC-100305": ["PC-100231"]
+}

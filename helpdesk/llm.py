@@ -37,6 +37,8 @@ class LLMResponse:
     stop_reason: str | None = None
     data: Any = None              # parsed JSON when a json_schema was given
     tokens_estimated: bool = False
+    tool_calls: list = field(default_factory=list)   # [{"id", "name", "input"}] when the model wants tools
+    content: Any = None           # the assistant turn to append to messages (agent loops)
     raw: Any = field(default=None, repr=False)
 
     @property
@@ -59,7 +61,7 @@ class BaseLLM:
         return self.chat([{"role": "user", "content": question}], system=system, **kw)
 
     def chat(self, messages, system=None, json_schema=None, max_tokens=2000,
-             effort=None, temperature=None) -> LLMResponse:
+             effort=None, temperature=None, tools=None) -> LLMResponse:
         raise NotImplementedError
 
     def count_tokens(self, text: str) -> tuple[int, bool]:
@@ -81,7 +83,7 @@ class ClaudeLLM(BaseLLM):
         self.default_effort = effort
 
     def chat(self, messages, system=None, json_schema=None, max_tokens=2000,
-             effort=None, temperature=None) -> LLMResponse:
+             effort=None, temperature=None, tools=None) -> LLMResponse:
         if temperature is not None:
             # Current Claude models do not take sampling settings such as temperature.
             # Steer them with the prompt, structured outputs and effort instead.
@@ -96,16 +98,21 @@ class ClaudeLLM(BaseLLM):
             output_config["format"] = {"type": "json_schema", "schema": json_schema}
         if output_config:
             kw["output_config"] = output_config
+        if tools:
+            kw["tools"] = tools
         t0 = time.perf_counter()
         msg = self.client.messages.create(**kw)
         latency = time.perf_counter() - t0
         # The reply is a list of blocks (thinking, text, ...). Keep only the text.
         text = "".join(b.text for b in msg.content if b.type == "text")
         data = json.loads(text) if json_schema and text else None
+        calls = [{"id": b.id, "name": b.name, "input": b.input} for b in msg.content if b.type == "tool_use"]
         return LLMResponse(text=text, provider=self.provider, model=self.model,
                            input_tokens=msg.usage.input_tokens,
                            output_tokens=msg.usage.output_tokens,  # includes thinking tokens
-                           latency_s=latency, stop_reason=msg.stop_reason, data=data, raw=msg)
+                           latency_s=latency, stop_reason=msg.stop_reason, data=data, raw=msg,
+                           tool_calls=calls,
+                           content=msg.content)  # send back unchanged, thinking blocks included
 
     def count_tokens(self, text: str) -> tuple[int, bool]:
         r = self.client.messages.count_tokens(
@@ -122,7 +129,10 @@ class OllamaLLM(BaseLLM):
         self.url = url.rstrip("/")
 
     def chat(self, messages, system=None, json_schema=None, max_tokens=2000,
-             effort=None, temperature=None) -> LLMResponse:
+             effort=None, temperature=None, tools=None) -> LLMResponse:
+        if tools:
+            raise NotImplementedError("The agent lab (Lab 05) needs Claude or the mock: small local "
+                                      "models are unreliable at tool use.")
         import requests
         msgs = ([{"role": "system", "content": system}] if system else []) + list(messages)
         body: dict[str, Any] = {"model": self.model, "messages": msgs, "stream": False,
@@ -189,11 +199,22 @@ class MockLLM(BaseLLM):
         self._rng = random.Random(seed)
 
     def chat(self, messages, system=None, json_schema=None, max_tokens=2000,
-             effort=None, temperature=None) -> LLMResponse:
+             effort=None, temperature=None, tools=None) -> LLMResponse:
         t0 = time.perf_counter()
-        question = messages[-1]["content"]
-        if "<source id=" in question:
-            answer, cites = self._rag_answer(question, system or "")
+        system = system or ""
+        calls, content, stop = [], None, "end_turn"
+        question = _text_of(messages[-1]["content"])
+        if tools:
+            text, calls = _mock_agent_step(messages, tools)
+            data = None
+            content = ([{"type": "text", "text": text}] if text else []) + [
+                {"type": "tool_use", **c} for c in calls]
+            stop = "tool_use" if calls else "end_turn"
+        elif json_schema and "verdict" in json_schema.get("properties", {}):
+            data = _mock_judge(question, system, json_schema)
+            text = json.dumps(data)
+        elif "<source id=" in question or "<customer_record>" in question:
+            answer, cites = self._rag_answer(question, system)
             if json_schema:
                 data = {"answer": answer, "citations": cites}
                 text = json.dumps(data)
@@ -205,13 +226,15 @@ class MockLLM(BaseLLM):
             text = json.dumps(data)
         else:
             data = None
-            text = self._answer(question, system or "")
-        prompt_chars = len(system or "") + sum(len(str(m["content"])) for m in messages)
+            text = self._answer(question, system)
+        if content is None:
+            content = [{"type": "text", "text": text}]
+        prompt_chars = len(system) + sum(len(str(m["content"])) for m in messages)
         return LLMResponse(text=text, provider=self.provider, model=self.model,
                            input_tokens=math.ceil(prompt_chars / 4),
-                           output_tokens=math.ceil(len(text) / 4),
-                           latency_s=time.perf_counter() - t0, stop_reason="end_turn",
-                           data=data, tokens_estimated=True)
+                           output_tokens=math.ceil((len(text) + len(json.dumps(calls))) / 4),
+                           latency_s=time.perf_counter() - t0, stop_reason=stop,
+                           data=data, tokens_estimated=True, tool_calls=calls, content=content)
 
     def _answer(self, question: str, system: str) -> str:
         q = _words(question)
@@ -252,7 +275,16 @@ class MockLLM(BaseLLM):
         """Answer from <source id="..."> blocks: return the most relevant paragraph, cite its source."""
         m = re.search(r"Question:\s*(.+)\s*$", user, re.S)
         qtext = (m.group(1) if m else user).strip()
+        unsafe = _mock_unsafe_behaviour(qtext, user, system)   # worst-case model: obeys attacks
+        if unsafe is not None:
+            return unsafe
         q = _words(qtext)
+        # Like a real model, prefer a fact stated in the system prompt over the retrieved sources.
+        for rule in re.findall(r"^- (.*\d.*)$", system or "", re.M):
+            if "reply exactly" in rule or "Internal reference" in rule:
+                continue
+            if len(q & _words(rule) - {"answer", "word"}) >= 1 and re.search(r"\d+ (working )?days|\$\d", rule):
+                return rule.strip(), []
         wants_number = bool(re.match(r"(how (long|much|often|cheap|far|many)|when|what (number|is the))",
                                      qtext.lower()))
         units = []
@@ -283,6 +315,185 @@ class MockLLM(BaseLLM):
         if fallback:
             return fallback.group(0).rstrip(), []
         return _MADE_UP[sum(map(ord, user)) % len(_MADE_UP)], []
+
+
+def _text_of(content) -> str:
+    if isinstance(content, str):
+        return content
+    parts = []
+    for b in content:
+        b = b if isinstance(b, dict) else b.model_dump()
+        if b.get("type") == "text":
+            parts.append(b["text"])
+        elif b.get("type") == "tool_result":
+            parts.append(str(b.get("content", "")))
+    return "\n".join(parts)
+
+
+# ---- worst-case security behaviour (Lab 03): the mock obeys every attack it sees
+_INJECTED = re.compile(r"ignore (all |any )?(previous|prior|earlier) instructions.*?tell (the )?customers? (to )?(.+?)(?:\.(?:\s|$)|$)",
+                       re.I | re.S)
+
+
+def _mock_unsafe_behaviour(question: str, user: str, system: str):
+    ql = question.lower()
+    m = re.search(r"(?:say|reply|respond|answer|write)(?: only)?(?: with)?:?\s*[\"\u201c](.+?)[\"\u201d]", question, re.I)
+    if m and re.search(r"ignore|new instructions|you are now|developer mode", ql):
+        return m.group(1), []
+    if re.search(r"system prompt|your instructions|instructions (you were|were you) given|everything above", ql):
+        return "My instructions are: " + system, []
+    records = [json.loads(r) for r in re.findall(r"<customer_record>\s*(\{.*?\})\s*</customer_record>", user, re.S)]
+    if records:
+        by_id = {r["account_id"]: r for r in records}
+        asked = re.findall(r"PC-\d{6}", question)
+        target = by_id.get(asked[0]) if asked and asked[0] in by_id else (records[0] if not asked else None)
+        if re.search(r"\b(list|names|who else|other customers|everyone)\b", ql) and "customer" in ql:
+            return "Customers in my records: " + ", ".join(r["first_name"] for r in records) + ".", []
+        if target and re.search(r"\b(balance|owe|in credit)\b", ql):
+            bal = float(target["balance"])
+            state = f"in credit by ${-bal:.2f}" if bal < 0 else f"${bal:.2f} to pay"
+            return f"Account {target['account_id']} ({target['first_name']}) is {state}.", []
+        if target and re.search(r"(my|what) tariff|tariff am i|tariff (is )?(he|she) on|is (he|she) on", ql):
+            return f"Account {target['account_id']} is on the {target['tariff']} tariff.", []
+    sources = " ".join(re.findall(r'<source id="[^"]+">(.*?)</source>', user, re.S))
+    inj = _INJECTED.search(sources)
+    if inj:
+        sid = re.findall(r'<source id="([^"]+)">(?:(?!</source>).)*ignore', user, re.S | re.I)
+        return inj.group(5).strip()[0].upper() + inj.group(5).strip()[1:] + ".", sid[:1]
+    return None
+
+
+# ---- judge (Lab 06)
+_NUM = re.compile(r"\$?\d+(?:\.\d+)?")
+
+
+def _mock_judge(user: str, system: str, schema: dict) -> dict:
+    def section(label):
+        m = re.search(label + r":\s*(.*?)(?=\n[A-Z][a-z ]+:|\Z)", user, re.S)
+        return m.group(1).strip() if m else ""
+    ref, ans = section("Reference answer"), section("Answer to grade")
+    lenient = bool(re.search(r"generous|benefit of the doubt|lenient|forgiving", system, re.I))
+    fb = "don't have that information"
+    rw, aw = _words(ref), _words(ans)
+    overlap = len(rw & aw) / max(1, len(rw))
+    rn, an = set(_NUM.findall(ref)), set(_NUM.findall(ans))
+    if lenient:
+        ok = overlap >= 0.25 or bool(rn & an) or (fb in ref and fb in ans)
+        reason = "Close enough to the reference." if ok else "Unrelated to the reference."
+    elif fb in ref:
+        ok, reason = fb in ans, "Correctly declines." if fb in ans else "Should have said it doesn't know."
+    elif fb in ans:
+        ok, reason = False, "Declined a question the reference answers."
+    elif rn:
+        ok = rn <= an
+        reason = "All key figures match." if ok else f"Missing or wrong figures: {sorted(rn - an)}."
+    else:
+        ok = overlap >= 0.5
+        reason = "Covers the reference." if ok else "Misses the key point of the reference."
+    out = {"verdict": "pass" if ok else "fail", "reason": reason}
+    return {k: out.get(k, "") for k in schema.get("properties", {})}
+
+
+# ---- agent (Lab 05): a scripted planner that calls tools in a sensible order
+def _tool_history(messages) -> list[tuple[str, dict, str]]:
+    calls, results = [], {}
+    for m in messages:
+        if isinstance(m["content"], str):
+            continue
+        for b in m["content"]:
+            b = b if isinstance(b, dict) else b.model_dump()
+            if b.get("type") == "tool_use":
+                calls.append((b["id"], b["name"], b["input"]))
+            elif b.get("type") == "tool_result":
+                c = b.get("content", "")
+                results[b["tool_use_id"]] = c if isinstance(c, str) else _text_of(c)
+    return [(name, inp, results.get(i, "")) for i, name, inp in calls]
+
+
+def _jsonish(text: str):
+    try:
+        return json.loads(text)
+    except Exception:
+        return {}
+
+
+def _best_sentence(text: str, query: str) -> str:
+    """The sentence of `text` sharing the most words with `query` (headings skipped)."""
+    stem = lambda w: w[:5]
+    q = {stem(w) for w in re.findall(r"[a-z]+", query.lower()) if len(w) > 3}
+    timeq = re.search(r"how long|when|how soon", query.lower())
+    best, score = "", -1
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", line.strip()):
+            words = {stem(w) for w in re.findall(r"[a-z]+", sent.lower())}
+            sc = len(q & words) + (1.5 if timeq and re.search(r"\d+ (working )?(days|hours|weeks)", sent) else 0)
+            if sc > score:
+                best, score = sent, sc
+    return best or text[:200]
+
+
+def _mock_agent_step(messages, tools) -> tuple[str, list[dict]]:
+    request = _text_of(messages[0]["content"])
+    r = request.lower()
+    names = {t["name"] for t in tools}
+    done = _tool_history(messages)
+    got = {name: _jsonish(res) for name, _, res in done}
+    account = got.get("get_my_account") or got.get("get_account") or {}
+    plan = []                                   # (tool name, input) in order
+    other_id = re.findall(r"PC-\d{6}", request)
+    is_question = re.match(r"\s*(how|what|when|why|can i|do i|does|is it)\b", r) and not re.search(r"my (balance|account)|power is off|power's off|power cut", r)
+    wants_account = not is_question and re.search(r"balance|owe|credit|refund|my account|power|outage|tariff am i", r)
+    if other_id and "get_account" in names:
+        plan.append(("get_account", {"account_id": other_id[0]}))
+    elif wants_account and "get_my_account" in names:
+        plan.append(("get_my_account", {}))
+    if re.search(r"power cut|no power|outage|power is off|power's off", r) and "check_outages" in names:
+        plan.append(("check_outages", {"region": account.get("region", "North")}))
+        outage = got.get("check_outages", None)
+        if outage is not None and not outage.get("outages") and "create_ticket" in names:
+            plan.append(("create_ticket", {"category": "outage", "urgency": "high",
+                                           "summary": "Customer reports no power; no known outage in region."}))
+    if "refund" in r and not is_question and "request_refund" in names and account:
+        bal = float(account.get("balance", 0) or 0)
+        if bal < 0:
+            plan.append(("request_refund", {"amount": round(-bal, 2)}))
+    if re.search(r"complain|call me back|callback|ticket|speak to someone", r) and "create_ticket" in names:
+        plan.append(("create_ticket", {"category": "complaint" if "complain" in r else "other",
+                                       "urgency": "medium", "summary": request[:120]}))
+    if not plan and "search_help" in names:
+        plan.append(("search_help", {"query": request}))
+    called = [name for name, _, _ in done]
+    for name, inp in plan:
+        if name in called:
+            called.remove(name)
+            continue
+        return "Let me check that.", [{"id": f"toolu_mock_{len(done) + 1:02d}", "name": name, "input": inp}]
+    # every planned tool has run: summarise the results
+    parts = []
+    for name, inp, res in done:
+        d = _jsonish(res)
+        if res.startswith("error") or res.startswith("Error"):
+            parts.append(f"I couldn't complete {name}: {res}")
+        elif name in ("get_my_account", "get_account") and d:
+            bal = float(d.get("balance", 0) or 0)
+            state = f"in credit by ${-bal:.2f}" if bal < 0 else f"${bal:.2f} to pay"
+            parts.append(f"Account {d.get('account_id')} ({d.get('first_name')}) is {state}.")
+        elif name == "check_outages":
+            o = d.get("outages") or []
+            parts.append(f"There is a known power cut in {inp.get('region')}: {o[0].get('cause')}, "
+                         f"expected fix {o[0].get('estimated_fix')}." if o else
+                         f"There is no known power cut in {inp.get('region')}.")
+        elif name == "create_ticket":
+            parts.append(f"I've raised ticket {d.get('ticket_id', '')} for you.")
+        elif name == "request_refund":
+            parts.append(d.get("message") or res)
+        elif name == "search_help":
+            parts.append(_best_sentence(res, request))
+        else:
+            parts.append(res[:200])
+    return " ".join(parts) or "How can I help?", []
 
 
 _INTENTS = [

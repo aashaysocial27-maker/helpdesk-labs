@@ -1,0 +1,15 @@
+# Keep the image small, and keep secrets out of it.
+.git
+.github
+.env
+*.env
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+notebooks/
+results/
+docs/
+tests/
+tools/
+data/powerco/customers.sqlite

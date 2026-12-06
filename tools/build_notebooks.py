@@ -11,53 +11,12 @@ from pathlib import Path
 import nbformat as nbf
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_URL = "https://github.com/aashaysocial27-maker/helpdesk-labs.git"
+import sys
 
-SETUP = f'''# Setup: run this cell first. It finds (or downloads) the course repo.
-import os, sys, subprocess, pathlib
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nbcommon import PICK_LLM, SETUP, code, md  # noqa: E402
 
-REPO_URL = "{REPO_URL}"   # instructors: change this once, when you publish the repo
-
-def _find_root():
-    here = pathlib.Path.cwd()
-    for p in [here, *here.parents]:
-        if (p / "helpdesk" / "__init__.py").exists():
-            return p
-
-ROOT = _find_root()
-if ROOT is None:                                   # e.g. opened in Colab straight from GitHub
-    target = pathlib.Path("/content/helpdesk-labs")
-    if not target.exists():
-        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(target)], check=True)
-    ROOT = target
-os.chdir(ROOT)
-sys.path.insert(0, str(ROOT))
-if "google.colab" in sys.modules:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements.txt"], check=True)
-
-from helpdesk.setup_env import load_keys
-keys = load_keys()
-print("Repo:", ROOT)
-print("Claude API key found:", keys["ANTHROPIC_API_KEY"])'''
-
-PICK_LLM = '''from helpdesk.llm import get_llm
-
-# "auto" uses Claude if a key was found, else a local Ollama model if one is running,
-# else the offline mock. You can force one: get_llm("claude"), get_llm("ollama"), get_llm("mock").
-llm = get_llm("auto")
-print("Using:", llm)
-if llm.provider == "mock":
-    print("The mock is not a real model: it lets every cell run with no key, but its answers and "
-          "scores are not real model quality. Add a Claude key, or start Ollama, for real results.")'''
-
-
-def md(text):
-    return ("md", text.strip("\n"))
-
-
-def code(solution, student=None):
-    return ("code", solution.strip("\n"), None if student is None else student.strip("\n"))
-
+LATER_LABS = ["lab03", "lab04", "lab05", "lab06", "lab07", "lab08"]   # each module in tools/nblabs/ defines NAME and CELLS
 
 # --------------------------------------------------------------------------- 00
 SETUP_NB = [
@@ -147,8 +106,16 @@ All data is fictional. You will use each file in a later lab.
 | `data/powerco/helpcentre/` | 12 help-centre articles with metadata (status, date) | Lab 02 |
 | `data/powerco/archive/` | 2 out-of-date articles, used to break things on purpose | Lab 02 |
 | `data/golden/lab02_golden.jsonl` | 25 questions with the article that answers each one | Lab 02 |
-| `data/powerco/customers.csv` | 20 customer accounts (Asha is `PC-100231`) | Lab 05 (agents) |
-| `data/powerco/tariffs.csv` | Prices for the three tariffs | Lab 05 |
+| `data/powerco/customers.csv` | 20 customer accounts (Asha is `PC-100231`) | Lab 03 |
+| `data/powerco/untrusted/` | 2 community posts with hidden instructions (prompt injection) | Lab 03 |
+| `data/redteam/lab03_attacks.jsonl` | 13 attacks: injection, prompt leaks, data theft | Lab 03 |
+| `data/powerco/outages.json`, `delegations.json` | Known power cuts; who may view whose account | Lab 05 |
+| `data/agent/` | Agent tasks: what each must (and must not) do | Lab 05 |
+| `data/evals/` | 40 human-labelled answers, reference answers, recorded runs (simulated), gate thresholds | Lab 06, 08 |
+| `data/scale/` | A traffic sample with per-model outcomes (simulated) | Lab 07 |
+| `data/prompts/registry.json` | Prompt versions and the aliases that point at them | Lab 08 |
+| `data/deploy/` | Canary logs and an incident timeline (simulated) | Lab 08 |
+| `data/powerco/tariffs.csv` | Prices for the three tariffs | Reference |
 """),
     code('''import pandas as pd
 from helpdesk import data
@@ -981,4 +948,11 @@ if __name__ == "__main__":
     nbf.write(build(LAB01, True), nbdir / "solutions" / "01_ask_powerco_solution.ipynb")
     nbf.write(build(LAB02, False), nbdir / "02_policy_qa_rag.ipynb")
     nbf.write(build(LAB02, True), nbdir / "solutions" / "02_policy_qa_rag_solution.ipynb")
-    print("Built 5 notebooks in", nbdir)
+    import importlib
+    count = 5
+    for mod in LATER_LABS:
+        lab = importlib.import_module(f"nblabs.{mod}")
+        nbf.write(build(lab.CELLS, False), nbdir / f"{lab.NAME}.ipynb")
+        nbf.write(build(lab.CELLS, True), nbdir / "solutions" / f"{lab.NAME}_solution.ipynb")
+        count += 2
+    print(f"Built {count} notebooks in", nbdir)
