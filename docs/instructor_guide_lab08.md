@@ -38,7 +38,7 @@ By the end, learners can:
 - Colab has no Docker: the notebook falls back to running the server in-process and runs the same smoke test.
 - For the real container, use **GitHub Codespaces** (`.devcontainer/` includes Docker-in-Docker) or a laptop:
   `docker compose up --build`, then `python tools/smoke_test.py http://localhost:8000`.
-- The image is about 460 MB (no sentence-transformers; it uses the keyword embedder). It runs as uid 10001.
+- The image is about 680 MB (gradio for the Lab 09 app is ~220 MB of that; no sentence-transformers, it uses the keyword embedder). It runs as uid 10001.
 - `release.yml` needs the repo to be public (or Actions minutes on a private repo) and, for real quality
   gating, an `ANTHROPIC_API_KEY` repository secret. Without the secret the gate uses the mock.
 

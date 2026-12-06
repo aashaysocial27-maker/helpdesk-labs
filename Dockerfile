@@ -18,7 +18,8 @@ COPY helpdesk/ helpdesk/
 COPY data/ data/
 
 # Never run as root inside the container.
-RUN useradd --create-home --uid 10001 helpdesk
+RUN useradd --create-home --uid 10001 helpdesk \
+    && mkdir results && chown helpdesk results      # the only writable folder: app feedback (Lab 09)
 USER helpdesk
 
 EXPOSE 8000

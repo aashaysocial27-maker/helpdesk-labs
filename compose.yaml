@@ -1,6 +1,8 @@
 # Run HelpDesk locally the way it runs in production:   docker compose up --build
 # Then:  curl -H "X-API-Key: dev-key-123" -H "Content-Type: application/json" \
 #             -d '{"question": "How long does a refund take?"}' http://localhost:8000/v1/ask
+# The Lab 09 app for managers is at http://localhost:8000/app (user "powerco",
+# password from HELPDESK_APP_PASSWORD; no password when it is empty).
 services:
   helpdesk:
     build: .
@@ -13,5 +15,7 @@ services:
       HELPDESK_PROMPT_VERSION: ${HELPDESK_PROMPT_VERSION:-production}
       HELPDESK_RATE_PER_MIN: "60"
       HELPDESK_MAX_IN_FLIGHT: "8"
+      HELPDESK_UI: "1"                               # serve the Lab 09 app at /app
+      HELPDESK_APP_PASSWORD: ${HELPDESK_APP_PASSWORD:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}      # from your shell or a .env file; never committed
     restart: unless-stopped

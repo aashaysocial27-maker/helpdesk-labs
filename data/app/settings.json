@@ -1,0 +1,14 @@
+{
+  "model": "Offline demo (free, not a real AI)",
+  "prompt_version": "production",
+  "k": 3,
+  "input_guard": true,
+  "output_guard": true,
+  "redact_pii": true,
+  "trusted_sources_only": true,
+  "include_archive": false,
+  "include_community_posts": false,
+  "cache": true,
+  "visitor_question_limit": 20,
+  "budget_usd": 2.0
+}

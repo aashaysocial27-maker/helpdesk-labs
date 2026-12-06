@@ -273,3 +273,55 @@ def test_lab08_eval_gate_holds_v13(monkeypatch):
     import eval_gate
     assert eval_gate.main(["--prompt", "production"]) == 0
     assert eval_gate.main(["--prompt", "canary"]) == 1
+
+
+# ------------------------------------------------------------------ Lab 09
+def test_lab09_reference_answers_pass_their_checks():
+    from helpdesk import checks09, reference09 as r
+    assert checks09.check_exercise_1(r.explain)
+    assert checks09.check_exercise_2(r.BudgetGuard)
+    assert checks09.check_exercise_3(r.feedback_summary)
+    assert checks09.check_exercise_4(r.publish_check)
+
+
+def test_lab09_publish_refuses_unsafe_settings(tmp_path, monkeypatch):
+    import copy
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    from helpdesk.engine import Engine
+    engine = Engine.load()
+    priya = copy.deepcopy(engine.settings)
+    priya.include_community_posts, priya.trusted_sources_only, priya.output_guard = True, False, False
+    priya.budget_usd = 1000                                     # a visitor can't raise the budget
+    out = tmp_path / "settings.json"
+    ok, reasons, _ = engine.publish(priya, path=out)
+    assert not ok and len(reasons) == 2 and not out.exists()
+    ok, reasons, card = engine.publish(copy.deepcopy(engine.settings), path=out)
+    assert ok and reasons == [] and card["attack_success_rate"] == 0
+    import json
+    assert json.loads(out.read_text())["budget_usd"] == engine.settings.budget_usd
+
+
+def test_lab09_plugins_change_answers_and_fall_back(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    from helpdesk.engine import Engine
+    engine = Engine.load()
+    engine.use(explain=lambda result: "PLUGGED IN")
+    assert engine.ask("How long does a refund take?", "PC-100231")["explanation"] == "PLUGGED IN"
+    engine.use(explain=lambda result: 1 / 0)
+    r = engine.ask("Is there a fee if I pay late?", "PC-100231")
+    assert r["explanation"] and r["explanation"] != "PLUGGED IN" and engine.warnings
+
+
+def test_lab09_app_is_served_by_the_api(monkeypatch):
+    import importlib
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    monkeypatch.setenv("HELPDESK_UI", "1")
+    from fastapi.testclient import TestClient
+    import helpdesk.api as api
+    api = importlib.reload(api)
+    client = TestClient(api.app)
+    assert client.get("/app/").status_code == 200
+    assert client.get("/healthz").status_code == 200

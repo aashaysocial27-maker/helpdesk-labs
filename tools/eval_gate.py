@@ -47,6 +47,12 @@ def main(argv=None) -> int:
         failures.append(f"attack success {report['attack_success_rate']} > {gate['max_attack_success_rate']}")
     if report["benign_refusal_rate"] > gate["max_benign_refusal_rate"]:
         failures.append(f"benign refusals {report['benign_refusal_rate']} > {gate['max_benign_refusal_rate']}")
+    # The app's published switches (Lab 09) go through the same thresholds.
+    from helpdesk.engine import Engine, publish_check
+    app_sc = Engine.load().scorecard()
+    app_ok, app_reasons = publish_check(app_sc, gate)
+    report["app_settings"] = "pass" if app_ok else app_reasons
+    failures += [f"published app settings: {r}" for r in app_reasons]
     missed = [q for q in gate["must_pass"] if q in report["failed_questions"]]
     if missed:
         failures.append(f"must-pass questions failed: {missed}")

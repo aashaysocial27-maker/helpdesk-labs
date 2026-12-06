@@ -237,6 +237,12 @@ def create_app(settings: Settings | None = None, desk=None) -> FastAPI:
 def __getattr__(name):                 # `uvicorn helpdesk.api:app` builds the app on first use
     if name == "app":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
-        globals()["app"] = create_app()
-        return globals()["app"]
+        app = create_app()
+        if os.environ.get("HELPDESK_UI") == "1":        # the Lab 09 app, at /app
+            from fastapi.responses import RedirectResponse
+            from .app import mount
+            app.get("/", include_in_schema=False)(lambda: RedirectResponse("/app"))
+            app = mount(app)
+        globals()["app"] = app
+        return app
     raise AttributeError(name)

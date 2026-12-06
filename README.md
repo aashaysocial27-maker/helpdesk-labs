@@ -2,9 +2,9 @@
 
 Hands-on labs for the AI engineering course. Across the labs you build **HelpDesk**,
 an AI support assistant for **PowerCo**, a fictional electricity company, one layer at a time:
-prompts → RAG → security → API → agents → evals → scale → deployment.
+prompts → RAG → security → API → agents → evals → scale → deployment → an app everyone can use.
 
-All nine notebooks are ready. Each lab combines 3-4 ideas, ends with a "break it" exercise, and saves a
+All ten notebooks are ready. Each lab combines 3-4 ideas, ends with a "break it" exercise, and saves a
 summary to `results/labNN.json`.
 
 | Lab | What learners do | Deck | Time | Open |
@@ -18,6 +18,7 @@ summary to `results/labNN.json`.
 | 06 · Judge & Compare | LLM-as-judge, validating the judge against human labels, McNemar's test, a release gate | Evals | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/06_judge_and_compare.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/06_judge_and_compare_solution.ipynb) |
 | 07 · Scale & Cost | Little's law, a semantic cache and its threshold, a model router, backpressure, the monthly bill | System Design | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/07_scale_and_cost.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/07_scale_and_cost_solution.ipynb) |
 | 08 · Ship It | Docker, CI with an eval gate, prompt registry, canary analysis, burn-rate alerts, rollback | Deployment | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/08_ship_it.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/08_ship_it_solution.ipynb) |
+| 09 · The HelpDesk App | A Gradio app for managers, product and operations: plain-language explanations, budget limits, feedback insights, publishing settings through the scorecard | Product | 2.5 h | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/09_helpdesk_app.ipynb) · [solution](https://colab.research.google.com/github/aashaysocial27-maker/helpdesk-labs/blob/main/notebooks/solutions/09_helpdesk_app_solution.ipynb) |
 
 `notebooks/solutions/` has every lab with all exercises solved. Skipped exercises fall back to a
 reference answer, so "Run all" always works.
@@ -62,22 +63,40 @@ helpdesk/            course package, grows lab by lab
   judge.py           LLM judge, agreement, McNemar, release gate (Lab 06)
   scale.py           capacity, semantic cache, router, load simulation (Lab 07)
   deploy.py          prompt registry, canary analysis, burn-rate alerts, Dockerfile linter (Lab 08)
+  engine.py          one engine for the notebook and the app: settings, plug-ins, budget, publish (Lab 09)
+  app.py             the Gradio app for non-engineers (Lab 09)
   checks*.py         automatic checks for each lab's exercises
   reference*.py      reference answers (used when an exercise is skipped)
 data/
   powerco/           policies, tickets, customers, tariffs, help centre, archive, untrusted posts,
                      outages, delegations; all fictional
   golden/            golden sets for Labs 01-02
-  redteam/ agent/ evals/ scale/ deploy/   per-lab data; files named *_SIMULATED are simulated
+  redteam/ agent/ evals/ scale/ deploy/ app/   per-lab data; files named *_SIMULATED are simulated
   prompts/           Lab 01's "bad change", and the Lab 08 prompt registry
 notebooks/           generated from tools/ - edit the source, not the .ipynb
 tools/               build_notebooks.py + nblabs/ (notebook sources), run_notebooks.py,
                      eval_gate.py (release gate), smoke_test.py (deploy check)
-docs/                an instructor guide per lab
+docs/                an instructor guide per lab, and a workshop guide for the app
 tests/               pytest, including fake Claude servers for the API and tool-use paths
 Dockerfile, compose.yaml, .devcontainer/   run HelpDesk in a container (Lab 08)
 .github/workflows/   labs.yml (tests + every notebook), release.yml (eval gate -> image)
 ```
+
+## The app (Lab 09)
+
+HelpDesk also has a Gradio app for people who don't code: managers, product and operations. They ask
+questions, see what the AI read and what it cost, try attacks, flip switches, approve refunds, and rate
+answers. A switch change only goes live through **Publish**, which must pass the same scorecard as a release.
+
+- **In Colab:** Lab 09, Part A prints a share link. Changes made in the notebook (`engine.use(...)`) show up in
+  the app straight away.
+- **In the container:** `docker compose up --build`, then open `http://localhost:8000/app`. Set
+  `HELPDESK_APP_PASSWORD` to require a password (user `powerco`).
+- **On your computer:** `LLM_PROVIDER=mock python -c "from helpdesk.app import launch; launch(share=False); input()"`
+- **Running a workshop:** `docs/app_guide_for_managers.md` is a 45-minute session for non-engineers.
+
+The app runs in offline demo mode by default, so a shared link costs nothing. With a Claude key it
+enforces a per-visitor question limit and a spending budget from `data/app/settings.json`.
 
 ## Running the API and the container
 

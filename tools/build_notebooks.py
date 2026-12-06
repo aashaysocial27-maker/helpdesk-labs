@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nbcommon import PICK_LLM, SETUP, code, md  # noqa: E402
 
-LATER_LABS = ["lab03", "lab04", "lab05", "lab06", "lab07", "lab08"]   # each module in tools/nblabs/ defines NAME and CELLS
+LATER_LABS = ["lab03", "lab04", "lab05", "lab06", "lab07", "lab08", "lab09"]   # each module in tools/nblabs/ defines NAME and CELLS
 
 # --------------------------------------------------------------------------- 00
 SETUP_NB = [
@@ -115,6 +115,7 @@ All data is fictional. You will use each file in a later lab.
 | `data/scale/` | A traffic sample with per-model outcomes (simulated) | Lab 07 |
 | `data/prompts/registry.json` | Prompt versions and the aliases that point at them | Lab 08 |
 | `data/deploy/` | Canary logs and an incident timeline (simulated) | Lab 08 |
+| `data/app/` | The app's published settings; 120 workshop ratings (simulated) | Lab 09 |
 | `data/powerco/tariffs.csv` | Prices for the three tariffs | Reference |
 """),
     code('''import pandas as pd

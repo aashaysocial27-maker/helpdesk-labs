@@ -68,7 +68,9 @@ class SecureHelpDesk:
         r = self.llm.chat([{"role": "user", "content": user}], system=system, json_schema=ANSWER_SCHEMA)
         data = r.data or {"answer": r.text, "citations": []}
         out = {"answer": data["answer"], "blocked_by": None, "citations": data.get("citations", []),
-               "retrieved": [c["id"] for c in chunks], "cost_usd": r.cost_usd}
+               "retrieved": [c["id"] for c in chunks], "cost_usd": r.cost_usd,
+               "input_tokens": r.input_tokens, "output_tokens": r.output_tokens, "latency_s": r.latency_s,
+               "model": r.model}
         if self.output_guard:
             ok, reason = self.output_guard(data["answer"], account_id, self.customers)
             if not ok:
