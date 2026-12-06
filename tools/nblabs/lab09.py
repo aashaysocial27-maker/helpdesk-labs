@@ -61,7 +61,7 @@ Claude key in Colab Secrets and want real answers in the app, run
 `engine.settings.model = "Claude Haiku (fast, low cost)"` before launching. The budget (Part C) still
 protects you.
 
-In Colab, `launch` prints a **public link** (valid for 72 hours, while this notebook runs). Send it to
+In Colab, `launch` prints a **public link** that works while this notebook runs (Gradio share links also expire after a few days). Send it to
 your colleagues. To require a password, set `HELPDESK_APP_PASSWORD` first; the user name is `powerco`.
 """),
     code('''ui = launch(engine)          # in Colab: a public *.gradio.live link; elsewhere: http://127.0.0.1:7860
