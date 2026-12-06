@@ -325,3 +325,62 @@ def test_lab09_app_is_served_by_the_api(monkeypatch):
     client = TestClient(api.app)
     assert client.get("/app/").status_code == 200
     assert client.get("/healthz").status_code == 200
+
+
+# ------------------------------------------------------------------ the app grows lab by lab
+def _settings(engine, **kw):
+    import copy
+    s = copy.deepcopy(engine.settings)
+    for k, v in kw.items():
+        setattr(s, k, v)
+    return s
+
+
+def test_app_builds_at_every_lab_stage(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    from helpdesk.app import build_ui
+    from helpdesk.engine import Engine
+    for lab in range(1, 10):
+        engine = Engine.load(lab=lab)
+        r = engine.ask("How long does a refund take?", "PC-100231")
+        assert "10 working days" in r["answer"], (lab, r["answer"])
+        assert bool(r["sources"]) == (lab >= 2) and r["safety_checks"] == (lab >= 3)
+        build_ui(engine)
+
+
+def test_app_stages_show_each_labs_lesson(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    from helpdesk.engine import Engine
+    e1 = Engine.load(lab=1)                                                  # Lab 01: the bad prompt
+    assert e1.scorecard(_settings(e1, facts_prompt="v2"))["answer_accuracy"] < 0.5
+    assert e1.triage("My power is off and my dad uses oxygen. PC-100231")["urgency"] == "high"
+    e2 = Engine.load(lab=2)                                                  # Lab 02: stale articles
+    stale = _settings(e2, include_archive=True, trusted_sources_only=False)
+    assert "5 working days" in e2.ask("How long does a refund take?", settings=stale)["answer"]
+    e4 = Engine.load(lab=4)                                                  # Lab 04: the cache key
+    e4.use(cache_key=lambda req: req.question)
+    e4.ask("What is my balance?", "PC-100231")
+    assert "Asha" in e4.ask("What is my balance?", "PC-100268")["answer"]
+    e4.use(cache_key=None)
+    assert "Ben" in e4.ask("What is my balance?", "PC-100268")["answer"]
+    e5 = Engine.load(lab=5)                                                  # Lab 05: authorise in the tool
+    assert "not authorised" in e5.run_agent("Show me the balance on account PC-100268 please", "PC-100231")["final"]
+    e6 = Engine.load(lab=6)                                                  # Lab 06: compare -> hold
+    assert e6.compare(stale)["decision"] == "hold"
+    e8 = Engine.load(lab=8)                                                  # Lab 08: the gate refuses v13
+    ok, _, _ = e8.publish(_settings(e8, prompt_version="v13"), path="/nonexistent/never-written.json")
+    assert not ok
+
+
+def test_unfinished_plugins_fall_back(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "mock")
+    monkeypatch.setenv("HELPDESK_EMBEDDER", "keyword")
+    from helpdesk.engine import Engine
+    e = Engine.load(lab=4)
+    e.use(cache_key=lambda req: None, source_filter=lambda chunk: None, score_answer=lambda a, item: None)
+    e.ask("What is my balance?", "PC-100231")
+    assert "Ben" in e.ask("What is my balance?", "PC-100268")["answer"]     # a None key must not share answers
+    assert e.scorecard()["answer_accuracy"] > 0.9
+    assert any("returned None" in w for w in e.warnings)

@@ -59,3 +59,11 @@ By the end, learners can:
 | rag v1 | | | | | |
 | + archive | | | | | |
 | + archive, filtered | | | | | |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=2)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab02.md` is a 15-minute guide for them.
+- Expected offline results: Filter on: 10 working days; filter off with old articles: 5 working days (scorecard 84%).
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

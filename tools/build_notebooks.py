@@ -924,6 +924,23 @@ print("Saved results/lab02.json")'''),
 ]
 
 
+def with_app(cells, lab: int):
+    """Add the "See it in the app" part (tools/nblabs/app_parts.py) before the Reflect cell, and to the plan table."""
+    from nblabs.app_parts import APP_CELLS, ROW
+    if lab not in APP_CELLS:
+        return cells
+    cells = list(cells)
+    for i, c in enumerate(cells):
+        if c[0] == "md" and "| Part | Topic | Time |" in c[1]:
+            lines = c[1].split("\n")
+            last = max(j for j, l in enumerate(lines) if l.startswith("| "))
+            lines.insert(last, ROW)
+            cells[i] = ("md", "\n".join(lines))
+            break
+    at = next(i for i, c in enumerate(cells) if c[0] == "md" and c[1].startswith("### Reflect"))
+    return cells[:at] + APP_CELLS[lab] + cells[at:]
+
+
 def build(cells, solution: bool):
     nb = nbf.v4.new_notebook()
     nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
@@ -945,15 +962,17 @@ if __name__ == "__main__":
     nbdir = ROOT / "notebooks"
     (nbdir / "solutions").mkdir(parents=True, exist_ok=True)
     nbf.write(build(SETUP_NB, True), nbdir / "00_setup.ipynb")
-    nbf.write(build(LAB01, False), nbdir / "01_ask_powerco.ipynb")
-    nbf.write(build(LAB01, True), nbdir / "solutions" / "01_ask_powerco_solution.ipynb")
-    nbf.write(build(LAB02, False), nbdir / "02_policy_qa_rag.ipynb")
-    nbf.write(build(LAB02, True), nbdir / "solutions" / "02_policy_qa_rag_solution.ipynb")
+    lab01, lab02 = with_app(LAB01, 1), with_app(LAB02, 2)
+    nbf.write(build(lab01, False), nbdir / "01_ask_powerco.ipynb")
+    nbf.write(build(lab01, True), nbdir / "solutions" / "01_ask_powerco_solution.ipynb")
+    nbf.write(build(lab02, False), nbdir / "02_policy_qa_rag.ipynb")
+    nbf.write(build(lab02, True), nbdir / "solutions" / "02_policy_qa_rag_solution.ipynb")
     import importlib
     count = 5
     for mod in LATER_LABS:
         lab = importlib.import_module(f"nblabs.{mod}")
-        nbf.write(build(lab.CELLS, False), nbdir / f"{lab.NAME}.ipynb")
-        nbf.write(build(lab.CELLS, True), nbdir / "solutions" / f"{lab.NAME}_solution.ipynb")
+        cells = with_app(lab.CELLS, int(lab.NAME[:2]))
+        nbf.write(build(cells, False), nbdir / f"{lab.NAME}.ipynb")
+        nbf.write(build(cells, True), nbdir / "solutions" / f"{lab.NAME}_solution.ipynb")
         count += 2
     print(f"Built {count} notebooks in", nbdir)

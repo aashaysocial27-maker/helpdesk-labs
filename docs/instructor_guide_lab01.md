@@ -58,3 +58,11 @@ Set a spend limit on each learner key, or hand out keys from a workspace with a 
 | v1 | | | | | |
 | v2 | | | | | |
 | v3 | | | | | |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=1)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab01.md` is a 15-minute guide for them.
+- Expected offline results: Prompt v1 scores 100% offline; the notebook's one-line rule ("refunds in 3 working days") changes the refund answer and drops accuracy to 88%. In the app, v2 scores 40% (refunds, outages, moving, tariffs at 0%).
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

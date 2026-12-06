@@ -9,7 +9,8 @@ CELLS = [
 
 Everything so far lives in notebooks, which only engineers read. Managers, product and operations
 colleagues decide what HelpDesk should do, and they need to **use** it: ask questions, flip switches,
-see what changes, and say what they think. Today you give them an app.
+see what changes, and say what they think. Since Lab 01 you've shared the app at each lab's stage;
+today you build the parts that make it ready for everyone: `Engine.load()` with no `lab` is the full app.
 
 The app and this notebook share one **engine**. Your code plugs into the engine, and the app asks the
 engine on every message. **Change something here, and the next answer in the app uses it.**

@@ -50,3 +50,11 @@ By the end, learners can:
 | Smoke test times out | The container takes ~5 s to build the index; check `docker logs` |
 | Port 8766 in use on re-run | Restart the runtime, or `docker rm -f hd-lab08` |
 | `first_page` off by one minute | Use `min_periods=1` on both rolling windows, and `>=` not `>` |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=8)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab08.md` is a 15-minute guide for them.
+- Expected offline results: Publishing v13 is refused (80% < 85%). With the canary at 50%, about half the visitors get v13 ("5 working days").
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

@@ -63,8 +63,8 @@ helpdesk/            course package, grows lab by lab
   judge.py           LLM judge, agreement, McNemar, release gate (Lab 06)
   scale.py           capacity, semantic cache, router, load simulation (Lab 07)
   deploy.py          prompt registry, canary analysis, burn-rate alerts, Dockerfile linter (Lab 08)
-  engine.py          one engine for the notebook and the app: settings, plug-ins, budget, publish (Lab 09)
-  app.py             the Gradio app for non-engineers (Lab 09)
+  engine.py          one engine for the notebook and the app, at any lab's stage: settings, plug-ins, publish
+  app.py             the Gradio app for non-engineers; shows what each lab has covered
   checks*.py         automatic checks for each lab's exercises
   reference*.py      reference answers (used when an exercise is skipped)
 data/
@@ -74,26 +74,42 @@ data/
   redteam/ agent/ evals/ scale/ deploy/ app/   per-lab data; files named *_SIMULATED are simulated
   prompts/           Lab 01's "bad change", and the Lab 08 prompt registry
 notebooks/           generated from tools/ - edit the source, not the .ipynb
-tools/               build_notebooks.py + nblabs/ (notebook sources), run_notebooks.py,
-                     eval_gate.py (release gate), smoke_test.py (deploy check)
-docs/                an instructor guide per lab, and a workshop guide for the app
+tools/               build_notebooks.py + nblabs/ (notebook sources; app_parts.py: each lab's app part),
+                     run_notebooks.py, eval_gate.py (release gate), smoke_test.py (deploy check)
+docs/                an instructor guide per lab; app_guides/ for non-engineers, one per lab
 tests/               pytest, including fake Claude servers for the API and tool-use paths
 Dockerfile, compose.yaml, .devcontainer/   run HelpDesk in a container (Lab 08)
 .github/workflows/   labs.yml (tests + every notebook), release.yml (eval gate -> image)
 ```
 
-## The app (Lab 09)
+## The app: from Lab 01 to Lab 09
 
-HelpDesk also has a Gradio app for people who don't code: managers, product and operations. They ask
-questions, see what the AI read and what it cost, try attacks, flip switches, approve refunds, and rate
-answers. A switch change only goes live through **Publish**, which must pass the same scorecard as a release.
+HelpDesk has a Gradio app for people who don't code: managers, product and operations. **It grows with
+the course.** Every lab ends with **See it in the app**: the notebook plugs that lab's exercises into the
+app and prints a link to share. Lab 01's app has questions, prompt versions, cost, triage and the test set;
+each lab adds what it taught; Lab 09 builds the full app.
 
-- **In Colab:** Lab 09, Part A prints a share link. Changes made in the notebook (`engine.use(...)`) show up in
-  the app straight away.
-- **In the container:** `docker compose up --build`, then open `http://localhost:8000/app`. Set
+| After lab | The app adds |
+|---|---|
+| 01 | Ask, prompt versions (v1/v2/v3), cost per answer, 📨 Triage, 📊 Scorecard by topic |
+| 02 | The passages HelpDesk read, how many to read, out-of-date articles |
+| 03 | Logging in, 🧪 attacks, the safety switches, community posts |
+| 04 | Reusing repeated answers, a per-visitor rate limit |
+| 05 | 🛠️ Agent, with approval for refunds and checked family accounts |
+| 06 | ⚖️ Compare: published vs mine, keyword rules or AI judge, ship or hold |
+| 07 | A router that picks the model per question, reusing similar answers |
+| 08 | Prompt registry versions, a canary slider, **Publish** gated by the release tests |
+| 09 | Plain-language explanations, budget limits, 👍/👎 feedback and Insights |
+
+A change in the notebook (`engine.use(...)`) shows up in the app straight away. A manager's change in
+**Switches** affects only them until **Publish**, which must pass the same tests as a release.
+
+- **Guides for non-engineers:** `docs/app_guides/` has a 15-minute guide per lab, and
+  `docs/app_guide_for_managers.md` is a 45-minute workshop on the full app.
+- **In Colab:** each lab's **See it in the app** cell prints a share link.
+- **In the container:** `docker compose up --build`, then open `http://localhost:8000/app` (the full app). Set
   `HELPDESK_APP_PASSWORD` to require a password (user `powerco`).
-- **On your computer:** `LLM_PROVIDER=mock python -c "from helpdesk.app import launch; launch(share=False); input()"`
-- **Running a workshop:** `docs/app_guide_for_managers.md` is a 45-minute session for non-engineers.
+- **On your computer:** `LLM_PROVIDER=mock python -c "from helpdesk.app import launch; launch(lab=3, share=False); input()"`
 
 The app runs in offline demo mode by default, so a shared link costs nothing. With a Claude key it
 enforces a per-visitor question limit and a spending budget from `data/app/settings.json`.

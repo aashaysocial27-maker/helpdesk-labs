@@ -1,5 +1,6 @@
 {
   "model": "Offline demo (free, not a real AI)",
+  "facts_prompt": "v1",
   "prompt_version": "production",
   "k": 3,
   "input_guard": true,
@@ -9,6 +10,10 @@
   "include_archive": false,
   "include_community_posts": false,
   "cache": true,
+  "similar_reuse": false,
+  "similarity_threshold": 0.85,
+  "canary_percent": 0,
   "visitor_question_limit": 20,
+  "questions_per_minute": 10,
   "budget_usd": 2.0
 }

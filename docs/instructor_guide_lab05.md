@@ -48,3 +48,11 @@ By the end, learners can:
 | Loop runs forever | Return when `r.tool_calls` is empty; respect `max_steps` |
 | Agent crashes on a bad tool name | Wrap `env.call` in try/except and send `is_error: True` |
 | Declined refund still counted as "called" | The scorer must ignore `decision in ("deny", "declined")` |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=5)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab05.md` is a 15-minute guide for them.
+- Expected offline results: Unchecked tool: the agent shows Ben's account to Asha; checked: "not authorised". Refunds wait for Approve; Chen's account (PC-100305) is allowed for Asha.
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

@@ -53,3 +53,11 @@ By the end, learners can:
 |---|---|---|---|---|
 | strict | | | | |
 | generous | | | | |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=6)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab06.md` is a 15-minute guide for them.
+- Expected offline results: Old articles on: *hold* (R07 regressed, outages -67%, refunds -25%; 96% vs 84%, p = 0.25). With the lenient judge: *ship*.
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

@@ -45,3 +45,11 @@ By the end, learners can:
 | Token bucket never refills | Not adding `(now - last) * rate` before checking, or not saving `last` |
 | Cache returns expired items | Compare `expires < now`, and delete the entry when it's expired |
 | `address already in use` in Part H | Restart the runtime, or change the port |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=4)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab04.md` is a 15-minute guide for them.
+- Expected offline results: With `cache_key_v2`, Ben is shown Asha's balance ($42.10 in credit); with the safe key, his own. The rate limit allows about 5 quick questions, then 10 a minute.
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

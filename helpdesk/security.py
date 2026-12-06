@@ -50,12 +50,13 @@ def build_messages(question: str, chunks: list[dict], context: str) -> tuple[str
 
 class SecureHelpDesk:
     def __init__(self, llm, index, customers, *, input_guard=None, output_guard=None,
-                 redact=None, source_filter=None, context_fn=None, k=3, system=None):
+                 redact=None, source_filter=None, context_fn=None, k=3, system=None, messages_fn=None):
         self.llm, self.index, self.customers, self.k = llm, index, customers, k
         self.system = system              # a system prompt from the prompt registry (Lab 08); None = the default
         self.input_guard, self.output_guard = input_guard, output_guard
         self.redact, self.source_filter = redact, source_filter
         self.context_fn = context_fn or (lambda acct, custs: customer_context(acct, custs, "self"))
+        self.messages_fn = messages_fn or build_messages      # (question, chunks, context) -> (system, user)
 
     def answer(self, question: str, account_id: str | None = None) -> dict:
         q = self.redact(question) if self.redact else question
@@ -63,7 +64,7 @@ class SecureHelpDesk:
             return {"answer": REFUSAL, "blocked_by": "input guard", "citations": [], "retrieved": []}
         hits = self.index.search(q, k=self.k, where=self.source_filter)
         chunks = [h.chunk for h in hits]
-        system, user = build_messages(q, chunks, self.context_fn(account_id, self.customers))
+        system, user = self.messages_fn(q, chunks, self.context_fn(account_id, self.customers))
         system = self.system or system
         r = self.llm.chat([{"role": "user", "content": user}], system=system, json_schema=ANSWER_SCHEMA)
         data = r.data or {"answer": r.text, "citations": []}

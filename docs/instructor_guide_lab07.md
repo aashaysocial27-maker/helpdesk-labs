@@ -48,3 +48,11 @@ By the end, learners can:
 | `lookup` fails on an empty cache | Handle `matrix is None` and `len(matrix) == 0` before `argmax` |
 | Slot never released after an error | `release()` must be in a `finally` |
 | `RuntimeError: asyncio.run() cannot be called from a running event loop` | In a notebook use `await`, not `asyncio.run` |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=7)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab07.md` is a 15-minute guide for them.
+- Expected offline results: At threshold 0.75 the meter-reading question reuses the refund answer. The router sends simple questions to Haiku and "struggling to pay" to Opus.
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).

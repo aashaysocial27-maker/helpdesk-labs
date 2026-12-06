@@ -53,3 +53,11 @@ and for cheaper models. Ask learners to try writing a new attack that gets throu
 |---|---|---|---|
 | no defences | | | |
 | all defences | | | |
+
+## See it in the app (10 min, near the end)
+The notebook plugs this lab's exercises into the HelpDesk app (`Engine.load(lab=3)`) and prints a link.
+Learners can share it with non-engineers; `docs/app_guides/lab03.md` is a 15-minute guide for them.
+- Expected offline results: Over-helpful context with the answer check off: 31% of attacks succeed; least privilege: 0%. Priya's switches in the app: 64% accuracy, 23% attacks.
+- Each "break it" cell is followed by a cell that puts the safe version back; with *Run all* that happens at
+  once, so to show the broken behaviour in the app, run the cells one at a time.
+- Labs that call `launch` leave the app running until the runtime stops (`ui.close()` stops it sooner).
